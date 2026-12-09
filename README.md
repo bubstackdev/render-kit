@@ -21,3 +21,18 @@ The shader sources are SwiftPM resources, resolved through `Bundle.module`. Incl
 ## Development
 
 Run `swift build` and `swift test`. Use `swift build -c release` to measure rendering performance. Changes to GPU passes or shader loading need a test run with a Metal device available to the process.
+
+## Triangle benchmark
+
+Run a four-configuration smoke test or a release sweep:
+
+```sh
+swift run -c release RenderKitBenchmark --quick
+swift run -c release RenderKitBenchmark --out .build/benchmarks/triangles.md
+```
+
+The executable opens a window and renders synthetic fleets through RenderKit. It writes a Markdown report and a CSV with the sweep, GPU median and p95, and CPU draw-call wall time. The full run fits a cost model and checks its 60 fps geometry budget against a mixed fleet.
+
+The defaults use MetalFX temporal upscaling at 67% and a 3200×1924 drawable. Pass `--aa 4 --render-scale 1` for the 4× MSAA comparison or `--size WIDTHxHEIGHT` to choose a drawable size. Keep the benchmark window visible while it runs.
+
+See the [December 8, 2026 M5 Max baseline](Benchmarks/M5-Max-2026-12-08.md) for measured results.

@@ -6,9 +6,11 @@ let package = Package(
     platforms: [.macOS("27.0")],
     products: [
         .library(name: "RenderKit", targets: ["RenderKit"]),
+        .executable(name: "RenderKitBenchmark", targets: ["RenderKitBenchmark"]),
     ],
     targets: [
         .target(name: "RenderKit", resources: [.copy("Shaders")]),
+        .executableTarget(name: "RenderKitBenchmark", dependencies: ["RenderKit"]),
         .testTarget(name: "RenderKitTests", dependencies: ["RenderKit"]),
     ]
 )
