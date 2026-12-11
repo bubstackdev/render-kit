@@ -206,6 +206,29 @@ private func sampleGLTF() -> (json: [String: Any], bin: Data) {
         #expect(!library.meshes[Int(library.id(for: "builtin:wedge"))].engineOutlets.isEmpty)
     }
 
+    @MainActor @Test func gltfHardpointsIncludeDriveSensorAndShieldMarkers() throws {
+        let scratch = try Scratch()
+        var (json, bin) = sampleGLTF()
+        json["buffers"] = [["byteLength": bin.count, "uri": "data:application/octet-stream;base64,\(bin.base64EncodedString())"]]
+        json.removeValue(forKey: "scenes")
+        json["nodes"] = [
+            ["mesh": 0],
+            ["name": "armada:impulse:port", "translation": [-1, 0, 0], "rotation": [0, 1, 0, 0], "scale": [0.1, 0.1, 0.1]],
+            ["name": "armada:rcs:fore-port", "translation": [1, 0, -1]],
+            ["name": "armada:sensor:deflector", "translation": [1, 0, 0]],
+            ["name": "armada:shield:hull", "scale": [3, 3, 3]],
+            ["name": "armada:shield:hull:extra"],
+        ]
+        let url = try scratch.write("drive.gltf", JSONSerialization.data(withJSONObject: json))
+        let model = try ModelImporter.load(url)
+        #expect(model.hardpoints.map(\.kind) == [.impulse, .rcs, .sensor, .shield])
+        #expect(model.hardpoints.map(\.label) == ["port", "fore-port", "deflector", "hull"])
+        guard let device = MTLCreateSystemDefaultDevice() else { return }
+        let library = MeshLibrary(device: device)
+        let id = try library.loadModel(key: "drive", url: url)
+        #expect(library.meshes[Int(id)].engineOutlets.count == 1)
+    }
+
     @Test func objLoadsThroughModelIO() throws {
         let s = try Scratch()
         let obj = """

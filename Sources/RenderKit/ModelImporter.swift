@@ -42,10 +42,21 @@ public struct ImportedModel {
 public struct ModelHardpoint {
     public enum Kind: Equatable {
         case engine
+        /// Sublight drive glow. Treated as an engine outlet alongside `engine`.
+        case impulse
+        /// Reaction-control thruster.
+        case rcs
         case weapon(String)
         case dock
         case hangar
+        /// Sensor or deflector emitter.
+        case sensor
+        /// Shield volume: position is its centre and scale its radius.
+        case shield
         case breakupAnchor
+
+        /// Kinds that RenderKit draws an engine plume for.
+        public var isEngineOutlet: Bool { self == .engine || self == .impulse }
     }
 
     public let kind: Kind
@@ -60,6 +71,10 @@ public struct ModelHardpoint {
         let kind: Kind
         switch fields[1] {
         case "engine" where fields.count == 3: kind = .engine
+        case "impulse" where fields.count == 3: kind = .impulse
+        case "rcs" where fields.count == 3: kind = .rcs
+        case "sensor" where fields.count == 3: kind = .sensor
+        case "shield" where fields.count == 3: kind = .shield
         case "dock" where fields.count == 3: kind = .dock
         case "hangar" where fields.count == 3: kind = .hangar
         case "breakup-anchor" where fields.count == 3: kind = .breakupAnchor
