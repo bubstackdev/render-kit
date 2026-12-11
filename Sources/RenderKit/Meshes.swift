@@ -1508,7 +1508,7 @@ public final class MeshLibrary {
         }
         let radius = sqrt(radiusSquared)
         let parts = parts ?? [MeshPart(start: 0, count: vertices.count, texture: nil, normalTexture: nil, normalScale: 0)]
-        let authoredOutlets = hardpoints.filter { $0.kind == .engine }.map {
+        let authoredOutlets = hardpoints.filter(\.kind.isEngineOutlet).map {
             EngineOutlet(position: $0.position, radius: $0.scale, direction: $0.direction)
         }
         let outlets = !authoredOutlets.isEmpty || name.hasPrefix("internal:")
